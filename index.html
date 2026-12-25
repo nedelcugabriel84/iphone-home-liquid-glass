@@ -4,13 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>iPhone Home · Liquid Glass</title>
+  <link rel="stylesheet" href="./glass.css">
   <style>
-    .liquid-tabs { position: relative; display: inline-flex; box-sizing: border-box; isolation: isolate; touch-action: none; -webkit-tap-highlight-color: transparent; font-family: inherit; }
-    .liquid-tabs > canvas { position: absolute; pointer-events: none; z-index: -1; }
-    .liquid-tabs > button { all: unset; flex: 1; min-width: 0; display: grid; place-items: center; color: transparent; font: inherit; cursor: pointer; border-radius: 999px; }
-    .liquid-tabs, .liquid-tabs > button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-    .liquid-tabs > button:focus-visible { outline: 2px solid #777; outline-offset: -2px; }
-
     :root { --u: 1; color-scheme: dark; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; margin: 0; }
@@ -53,13 +48,14 @@
     .app { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 6px); }
     .icon {
       width: calc(var(--u) * 60px); height: calc(var(--u) * 60px); border-radius: calc(var(--u) * 14px);
-      overflow: hidden; position: relative;
+      display: grid; place-items: center; font-size: calc(var(--u) * 28px);
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.25);
     }
-    .icon svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .name { font-size: calc(var(--u) * 11.5px); font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.35); white-space: nowrap; }
 
-    .dock { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--u) * 22px); transform: translateX(-50%); }
+    .dock {
+      position: absolute; z-index: 3; left: 50%; bottom: calc(var(--u) * 22px); transform: translateX(-50%);
+    }
     .dock .liquid-tabs { font-family: inherit; }
   </style>
 </head>
@@ -83,9 +79,9 @@
   </div>
 
   <script type="module">
-    import { createLiquidTabs } from 'https://cdn.jsdelivr.net/npm/liquid-glass-surfaces@0.1.0-rc.2/dist/bundles/glass.min.js'
+    import { createLiquidTabs } from './glass.min.js'
 
-    // Dock tabs use the Heroicons 24px solid paths (MIT).
+    // Dock tabs use the Heroicons 24px solid paths from the demo (MIT).
     const dock = [
       { label: 'Home', path: 'M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z M12 5.432 l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z' },
       { label: 'Apps', path: 'M3 6a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6Zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3V6ZM3 15.75a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2.25Zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3v-2.25Z' },
@@ -94,24 +90,24 @@
     ]
     const iconPaths = dock.map(d => new Path2D(d.path))
 
-    // Original icons drawn as SVG in an iOS-style layout (not Apple's artwork).
+    // Home-screen apps: name, emoji, gradient.
     const apps = [
-      { name: 'Messages', bg: 'linear-gradient(180deg,#6ff58e,#17b948)', svg: '<path d="M30 13c-10 0-18 6.6-18 14.8 0 4.3 2.2 8.1 5.7 10.7L16 46l7.6-4.1c2 .5 4.1.8 6.4.8 10 0 18-6.6 18-14.8S40 13 30 13z" fill="#fff"/>' },
-      { name: 'Calendar', bg: '#fff', svg: '<rect width="60" height="60" fill="#fff"/><rect width="60" height="17" fill="#ff3b30"/><text x="30" y="13" text-anchor="middle" font-size="9" font-weight="700" font-family="-apple-system,Inter,sans-serif" fill="#fff">THU</text><text x="30" y="46" text-anchor="middle" font-size="28" font-weight="500" font-family="-apple-system,Inter,sans-serif" fill="#111">25</text>' },
-      { name: 'Photos', bg: '#fff', svg: '<g transform="translate(30 30)"><ellipse cx="0" cy="-12" rx="6" ry="12" fill="#ffcc00" transform="rotate(0)"/><ellipse cx="0" cy="-12" rx="6" ry="12" fill="#ff9500" transform="rotate(60)"/><ellipse cx="0" cy="-12" rx="6" ry="12" fill="#ff3b30" transform="rotate(120)"/><ellipse cx="0" cy="-12" rx="6" ry="12" fill="#af52de" transform="rotate(180)"/><ellipse cx="0" cy="-12" rx="6" ry="12" fill="#007aff" transform="rotate(240)"/><ellipse cx="0" cy="-12" rx="6" ry="12" fill="#34c759" transform="rotate(300)"/></g>' },
-      { name: 'Camera', bg: 'linear-gradient(180deg,#5a5a5e,#2c2c2e)', svg: '<rect x="12" y="19" width="36" height="25" rx="5" fill="#d1d1d6"/><rect x="22" y="15" width="16" height="6" rx="2" fill="#d1d1d6"/><circle cx="30" cy="31.5" r="9" fill="#1c1c1e"/><circle cx="30" cy="31.5" r="6" fill="#2c4a7a"/><circle cx="28" cy="29.5" r="1.8" fill="#fff" opacity=".8"/>' },
-      { name: 'Maps', bg: 'linear-gradient(180deg,#a6f0a0,#5bc8f5)', svg: '<path d="M0 22 L60 14 L60 60 L0 60Z" fill="#c8f0b8" opacity=".6"/><path d="M8 30 L52 36" stroke="#fff" stroke-width="3" opacity=".9"/><path d="M30 14c-6 0-10.5 4.6-10.5 10.2 0 7.5 10.5 19 10.5 19s10.5-11.5 10.5-19C40.5 18.6 36 14 30 14z" fill="#ff3b30"/><circle cx="30" cy="24" r="4" fill="#fff"/>' },
-      { name: 'Weather', bg: 'linear-gradient(180deg,#63c8ff,#1476e8)', svg: '<circle cx="23" cy="22" r="8" fill="#ffd60a"/><g stroke="#ffd60a" stroke-width="2.5" stroke-linecap="round"><path d="M23 9v3M10 22h3M13 12l2 2M33 12l-2 2"/></g><path d="M20 46h22a7 7 0 0 0 0-14 9 9 0 0 0-17 2.5A6 6 0 0 0 20 46z" fill="#fff"/>' },
-      { name: 'Clock', bg: '#000', svg: '<circle cx="30" cy="30" r="22" fill="#1c1c1e"/><circle cx="30" cy="30" r="20" fill="none" stroke="#3a3a3c" stroke-width="1.5"/><g stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M30 14v2M46 30h-2M30 46v-2M14 30h2"/></g><path d="M30 30V17" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M30 30l8 5" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.5" fill="#ff9f0a"/>' },
-      { name: 'Notes', bg: 'linear-gradient(180deg,#fff,#fff 30%,#ffd60a 30%)', svg: '<rect x="0" y="0" width="60" height="18" fill="#ffd60a"/><g stroke="#c7c7cc" stroke-width="1.4"><path d="M12 26h36M12 33h36M12 40h36M12 47h26"/></g>' },
-      { name: 'Music', bg: 'linear-gradient(180deg,#ff6b8a,#ff2d55)', svg: '<path d="M38 14v22.5a6 6 0 1 1-4-5.6V20l-14 3.5V39a6 6 0 1 1-4-5.6V17.5z" fill="#fff"/>' },
-      { name: 'Podcasts', bg: 'linear-gradient(180deg,#d88bff,#8e2de2)', svg: '<rect x="23" y="12" width="14" height="24" rx="7" fill="#fff"/><path d="M17 30a13 13 0 0 0 26 0M30 43v5M24 48h12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>' },
-      { name: 'App Store', bg: 'linear-gradient(180deg,#6ccfff,#0a84ff)', svg: '<path d="M30 16 L40 34 H34 L30 26 L26 34 H20 Z" fill="#fff"/><path d="M22 40 H38" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M34 34l4 0" stroke="#fff" stroke-width="2"/>' },
-      { name: 'Wallet', bg: 'linear-gradient(180deg,#3a3a3c,#111)', svg: '<rect x="12" y="16" width="36" height="10" rx="3" fill="#ff9f0a"/><rect x="12" y="22" width="36" height="10" rx="3" fill="#34c759"/><rect x="12" y="28" width="36" height="16" rx="3" fill="#0a84ff"/>' },
-      { name: 'Settings', bg: 'linear-gradient(180deg,#d1d1d6,#8e8e93)', svg: '<circle cx="30" cy="30" r="17" fill="none" stroke="#636366" stroke-width="7" stroke-dasharray="3.2 3.6"/><circle cx="30" cy="30" r="13" fill="#636366"/><circle cx="30" cy="30" r="5.5" fill="#d1d1d6"/>' },
-      { name: 'Health', bg: '#fff', svg: '<path d="M30 46C14 34 12 26 12 22c0-5.5 4-9.5 9-9.5 4.5 0 7 2.8 9 5.8 2-3 4.5-5.8 9-5.8 5 0 9 4 9 9.5 0 4-2 12-18 24z" fill="#ff2d55"/>' },
-      { name: 'Files', bg: 'linear-gradient(180deg,#63c3ff,#1f8bff)', svg: '<path d="M10 20a4 4 0 0 1 4-4h11l4 4h17a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#fff"/><path d="M10 26h40" stroke="#63c3ff" stroke-width="2" opacity=".6"/>' },
-      { name: 'Shortcuts', bg: 'linear-gradient(135deg,#ff9f6b,#ff375f,#7d5fff)', svg: '<path d="M16 22h14l6 8-6 8H16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 22h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M40 16l6 6-6 6M40 38l6-6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' },
+      ['Messages', '💬', 'linear-gradient(135deg,#5ef38c,#16b84a)'],
+      ['Calendar', '📅', 'linear-gradient(135deg,#ffffff,#e9e9ec)'],
+      ['Photos', '🌅', 'linear-gradient(135deg,#ffd27a,#ff7a59,#c86dd7)'],
+      ['Camera', '📷', 'linear-gradient(135deg,#8e8e93,#3a3a3c)'],
+      ['Maps', '🗺️', 'linear-gradient(135deg,#7fe08a,#3fb8f0)'],
+      ['Weather', '⛅', 'linear-gradient(135deg,#5ac8fa,#1d7ef0)'],
+      ['Clock', '🕘', 'linear-gradient(135deg,#2c2c2e,#000)'],
+      ['Notes', '📝', 'linear-gradient(135deg,#fff6a8,#ffd60a)'],
+      ['Music', '🎵', 'linear-gradient(135deg,#ff6b8a,#ff2d55)'],
+      ['Podcasts', '🎙️', 'linear-gradient(135deg,#d88bff,#8e2de2)'],
+      ['App Store', '🅰️', 'linear-gradient(135deg,#6ccfff,#0a84ff)'],
+      ['Wallet', '💳', 'linear-gradient(135deg,#3a3a3c,#111)'],
+      ['Settings', '⚙️', 'linear-gradient(135deg,#c7c7cc,#8e8e93)'],
+      ['Health', '❤️', 'linear-gradient(135deg,#ffffff,#f2f2f7)'],
+      ['Files', '📁', 'linear-gradient(135deg,#63c3ff,#1f8bff)'],
+      ['Shortcuts', '🔀', 'linear-gradient(135deg,#ff9f6b,#ff375f,#7d5fff)'],
     ]
 
     const phone = document.querySelector('.phone')
@@ -120,10 +116,10 @@
     const dockMount = document.getElementById('dock')
     const grid = document.getElementById('grid')
 
-    for (const app of apps) {
+    for (const [name, emoji, background] of apps) {
       const el = document.createElement('div')
       el.className = 'app'
-      el.innerHTML = `<div class="icon" style="background:${app.bg}"><svg viewBox="0 0 60 60" aria-hidden="true">${app.svg}</svg></div><div class="name">${app.name}</div>`
+      el.innerHTML = `<div class="icon" style="background:${background}">${emoji}</div><div class="name">${name}</div>`
       grid.append(el)
     }
 
@@ -131,6 +127,7 @@
     artwork.src = './glass-backdrop.webp'
     await artwork.decode()
 
+    // Clock widget and status bar.
     const tick = () => {
       const now = new Date()
       const hm = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
